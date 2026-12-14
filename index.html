@@ -2,165 +2,203 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080808">
-  <title>Michael Enterprise India | Streetwear</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #080808;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
-    header {
-      padding: 22px 6%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #292929;
-    }
-    .logo { font-size: 22px; font-weight: 900; letter-spacing: 3px; }
-    nav a { color: white; text-decoration: none; margin-left: 18px; font-size: 12px; }
-    .hero {
-      min-height: 390px;
-      padding: 90px 7%;
-      background: linear-gradient(110deg,#080808,#292929);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-    .hero p { color: #aaa; letter-spacing: 4px; font-size: 11px; }
-    .hero h1 { font-size: clamp(42px,9vw,76px); margin: 20px 0; }
-    .hero a, button {
-      background: white; color: black; border: none;
-      padding: 14px 22px; text-decoration: none;
-      font-weight: bold; cursor: pointer; display: inline-block;
-    }
-    .section { padding: 55px 7%; }
-    .section h2 { font-size: 28px; margin-bottom: 25px; }
-    .product {
-      max-width: 390px;
-      border: 1px solid #333;
-      padding: 15px;
-    }
-    .product-image {
-      height: 340px;
-      background: #181818;
-      display: grid;
-      place-items: center;
-      color: #aaa;
-      text-align: center;
-      padding: 20px;
-    }
-    .product h3 { margin: 20px 0 10px; }
-    .price { margin: 12px 0; font-size: 20px; }
-    select, input {
-      width: 100%; padding: 13px; margin: 12px 0;
-      background: #181818; color: white; border: 1px solid #555;
-    }
-    .product button { width: 100%; margin-top: 10px; }
-    #cart { margin-top: 25px; padding: 20px; background: #171717; }
-    footer {
-      border-top: 1px solid #333; padding: 30px 7%;
-      color: #aaa; font-size: 12px; line-height: 2;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Michael Enterprise India</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#111;font-family:Arial,sans-serif}
+header{height:75px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee}
+.logo{font-size:20px;font-weight:800;letter-spacing:4px}
+nav a{margin-left:25px;color:#111;text-decoration:none;font-size:12px;letter-spacing:1px}
+.hero{background:#080808;color:white;padding:110px 9%;min-height:440px;display:flex;flex-direction:column;justify-content:center}
+.hero small{letter-spacing:5px;color:#aaa}
+.hero h1{font-size:clamp(48px,8vw,88px);line-height:1.05;margin:25px 0}
+.hero p{color:#aaa;letter-spacing:2px;font-size:12px}
+.btn{display:inline-block;background:#111;color:white;padding:16px 25px;border:0;text-decoration:none;cursor:pointer;font-size:12px;letter-spacing:2px}
+.hero .btn{background:white;color:#111;margin-top:30px;width:max-content}
+.section{padding:75px 9%}
+.heading{font-size:28px;letter-spacing:2px;margin-bottom:35px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:35px}
+.product{max-width:440px}
+.product-image{height:440px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:25px;letter-spacing:5px;padding:20px}
+.product h3{font-size:20px;margin-top:22px;letter-spacing:2px}
+.muted{color:#777;font-size:13px;margin-top:9px}
+.price{font-size:20px;margin:15px 0}
+select,input,textarea{width:100%;padding:15px;margin:8px 0 16px;border:1px solid #ddd;background:white;color:#111;font-size:14px}
+label{font-size:12px;letter-spacing:1px}
+.product .btn{width:100%}
+.panel{border:1px solid #e5e5e5;padding:28px;margin-top:40px}
+.panel h2{font-size:20px;letter-spacing:2px;margin-bottom:20px}
+.cart-line{padding:12px 0;border-bottom:1px solid #eee;font-size:14px}
+.cart-line button{float:right;border:0;background:none;text-decoration:underline;cursor:pointer}
+.total{display:flex;justify-content:space-between;margin:13px 0;font-size:14px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.actions .btn{flex:1;text-align:center}
+.secondary{background:white;color:#111;border:1px solid #111}
+#checkout,#confirmation{display:none}
+#checkout{max-width:750px;margin:auto}
+#confirmation{text-align:center;max-width:700px;margin:auto}
+footer{background:#080808;color:#aaa;padding:40px 9%;font-size:12px;line-height:2}
+@media(max-width:650px){
+header{padding:0 5%;height:65px}
+.logo{font-size:16px}
+nav a{margin-left:10px;font-size:10px}
+.hero{padding:75px 7%;min-height:380px}
+.section{padding:50px 6%}
+.products{grid-template-columns:1fr}
+.product{max-width:100%}
+.product-image{height:360px}
+.heading{font-size:23px}
+.panel{padding:20px}
+}
+</style>
 </head>
 <body>
-  <header>
-    <div class="logo">M E.</div>
-    <nav>
-      <a href="#home">HOME</a>
-      <a href="#shop">SHOP</a>
-      <a href="#cart">BAG (<span id="count">0</span>)</a>
-    </nav>
-  </header>
+<header>
+<div class="logo">M E.</div>
+<nav>
+<a href="#home">HOME</a>
+<a href="#shop">SHOP</a>
+<a href="#bag">BAG (<span id="count">0</span>)</a>
+</nav>
+</header>
 
-  <main>
-    <section class="hero" id="home">
-      <p>MICHAEL ENTERPRISE INDIA</p>
-      <h1>WEAR YOUR<br>IDENTITY.</h1>
-      <p>PREMIUM GRAPHIC STREETWEAR</p>
-      <div style="margin-top:30px">
-        <a href="#shop">EXPLORE COLLECTION</a>
-      </div>
-    </section>
+<main id="store">
+<section class="hero" id="home">
+<small>MICHAEL ENTERPRISE INDIA</small>
+<h1>LESS.<br>BETTER.<br>STATEMENT.</h1>
+<p>PREMIUM GRAPHIC STREETWEAR</p>
+<a class="btn" href="#shop">DISCOVER COLLECTION</a>
+</section>
 
-    <section class="section" id="shop">
-      <h2>FEATURED COLLECTION</h2>
-      <div class="product">
-        <div class="product-image">
-          SHIVOHAM<br>PRODUCT IMAGE WILL BE ADDED HERE
-        </div>
-        <h3>SHIVOHAM</h3>
-        <p>Premium graphic T-shirt</p>
-        <p class="price" id="price">₹568</p>
-        <label for="size">Select size</label>
-        <select id="size" onchange="updatePrice()">
-          <option value="S">S</option>
-          <option value="M">M</option>
-          <option value="L">L</option>
-          <option value="XL">XL</option>
-          <option value="XXL">XXL</option>
-          <option value="3XL">3XL</option>
-        </select>
-        <button onclick="addToCart()">ADD TO BAG</button>
-      </div>
+<section class="section" id="shop">
+<h2 class="heading">THE COLLECTION</h2>
+<div class="products">
+<div class="product">
+<div class="product-image">SHIVOHAM</div>
+<h3>SHIVOHAM</h3>
+<p class="muted">Graphic T-shirt</p>
+<p class="price" id="price">₹568</p>
+<label for="size">SELECT SIZE</label>
+<select id="size" onchange="updatePrice()">
+<option>S</option><option>M</option><option>L</option>
+<option>XL</option><option>XXL</option><option>3XL</option>
+</select>
+<button class="btn" onclick="addToCart()">ADD TO BAG</button>
+</div>
+</div>
 
-      <div id="cart">
-        <h3>YOUR BAG</h3>
-        <p id="items">Your bag is empty.</p>
-        <p id="total">Total: ₹0</p>
-        <button onclick="orderWhatsApp()">ORDER VIA WHATSAPP</button>
-      </div>
-    </section>
-  </main>
+<div class="panel" id="bag">
+<h2>YOUR BAG</h2>
+<div id="items">Your bag is empty.</div>
+<div class="total"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+<div class="total"><span>Shipping</span><span id="shipping">₹0</span></div>
+<div class="total"><strong>Total</strong><strong id="total">₹0</strong></div>
+<p class="muted">Free shipping on orders of ₹999 or more.</p>
+<div class="actions">
+<button class="btn" onclick="goCheckout()">PROCEED TO CHECKOUT</button>
+</div>
+</div>
+</section>
+</main>
 
-  <footer>
-    MICHAEL ENTERPRISE INDIA<br>
-    Premium Graphic T-shirts & Streetwear<br>
-    Pan India Delivery<br>
-    © 2026 Michael Enterprise India
-  </footer>
+<section class="section" id="checkout">
+<h2 class="heading">CHECKOUT</h2>
+<form id="orderForm">
+<label>FULL NAME</label>
+<input name="name" required placeholder="Your full name">
+<label>MOBILE NUMBER</label>
+<input name="phone" type="tel" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit mobile number">
+<label>PINCODE</label>
+<input name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit pincode">
+<label>FULL DELIVERY ADDRESS</label>
+<textarea name="address" rows="4" required placeholder="House number, street, area, city, state"></textarea>
+<label>PAYMENT METHOD</label>
+<input value="Cash on Delivery (COD)" readonly>
+<div class="panel">
+<h2>ORDER SUMMARY</h2>
+<div id="checkoutSummary"></div>
+</div>
+<p class="muted">Please check your details before continuing.</p>
+<div class="actions">
+<button type="button" class="btn secondary" onclick="backToStore()">BACK TO SHOP</button>
+<button type="submit" class="btn">PLACE COD ORDER</button>
+</div>
+</form>
+</section>
 
-  <script>
-    let cart = [];
-    const prices = {S:568,M:568,L:568,XL:568,XXL:568,"3XL":599};
+<section class="section" id="confirmation">
+<h2 class="heading">ORDER PREVIEW</h2>
+<p>Your checkout details have been entered.</p>
+<p class="muted">This is a website preview. Orders are not yet transmitted to the store. Backend order storage must be connected before accepting real customers.</p>
+<button class="btn" onclick="backToStore()">RETURN TO SHOP</button>
+</section>
 
-    function updatePrice() {
-      const size = document.getElementById("size").value;
-      document.getElementById("price").textContent = "₹" + prices[size];
-    }
+<footer>
+MICHAEL ENTERPRISE INDIA<br>
+Premium Graphic T-shirts & Streetwear<br>
+Pan India Delivery<br>
+© 2026 Michael Enterprise India
+</footer>
 
-    function addToCart() {
-      const size = document.getElementById("size").value;
-      cart.push({size, price: prices[size]});
-      renderCart();
-    }
+<script>
+let cart=JSON.parse(localStorage.getItem("michael-cart")||"[]");
+const prices={S:568,M:568,L:568,XL:568,XXL:568,"3XL":599};
 
-    function renderCart() {
-      document.getElementById("count").textContent = cart.length;
-      document.getElementById("items").textContent =
-        cart.length ? cart.map((item,i) =>
-          `SHIVOHAM - ${item.size} - ₹${item.price}`
-        ).join(" | ") : "Your bag is empty.";
-      document.getElementById("total").textContent =
-        "Total: ₹" + cart.reduce((sum,item) => sum + item.price,0);
-    }
-
-    function orderWhatsApp() {
-      if (!cart.length) {
-        alert("Please add a product first.");
-        return;
-      }
-      const total = cart.reduce((sum,item) => sum + item.price,0);
-      const message = "Hello Michael Enterprise India! I want to order:\n" +
-        cart.map(item => "SHIVOHAM - " + item.size + " - ₹" + item.price).join("\n") +
-        "\nTotal: ₹" + total;
-      window.open("https://wa.me/?text=" + encodeURIComponent(message),"_blank");
-    }
-  </script>
+function saveCart(){
+localStorage.setItem("michael-cart",JSON.stringify(cart));
+renderCart();
+}
+function updatePrice(){
+document.getElementById("price").textContent="₹"+prices[document.getElementById("size").value];
+}
+function addToCart(){
+let size=document.getElementById("size").value;
+cart.push({size,price:prices[size]});
+saveCart();
+alert("Added to bag.");
+}
+function totals(){
+let subtotal=cart.reduce((s,i)=>s+i.price,0);
+let shipping=subtotal===0||subtotal>=999?0:79;
+return {subtotal,shipping,total:subtotal+shipping};
+}
+function renderCart(){
+document.getElementById("count").textContent=cart.length;
+document.getElementById("items").innerHTML=cart.length?
+cart.map((item,i)=>`<div class="cart-line">SHIVOHAM — ${item.size} — ₹${item.price} <button onclick="removeItem(${i})">Remove</button></div>`).join(""):"Your bag is empty.";
+let t=totals();
+document.getElementById("subtotal").textContent="₹"+t.subtotal;
+document.getElementById("shipping").textContent="₹"+t.shipping;
+document.getElementById("total").textContent="₹"+t.total;
+}
+function removeItem(i){cart.splice(i,1);saveCart();}
+function goCheckout(){
+if(!cart.length){alert("Your bag is empty.");return;}
+document.getElementById("store").style.display="none";
+document.getElementById("checkout").style.display="block";
+document.getElementById("confirmation").style.display="none";
+let t=totals();
+document.getElementById("checkoutSummary").textContent=
+"SHIVOHAM × "+cart.length+" | Subtotal ₹"+t.subtotal+" | Shipping ₹"+t.shipping+" | Total ₹"+t.total+" | Cash on Delivery";
+window.scrollTo(0,0);
+}
+function backToStore(){
+document.getElementById("store").style.display="block";
+document.getElementById("checkout").style.display="none";
+document.getElementById("confirmation").style.display="none";
+window.scrollTo(0,0);
+}
+document.getElementById("orderForm").addEventListener("submit",function(e){
+e.preventDefault();
+if(!cart.length){alert("Your bag is empty.");return;}
+document.getElementById("checkout").style.display="none";
+document.getElementById("confirmation").style.display="block";
+window.scrollTo(0,0);
+});
+renderCart();
+</script>
 </body>
-  </html>
-  
+</html>
