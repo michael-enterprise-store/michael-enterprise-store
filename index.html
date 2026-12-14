@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <title>Michael Enterprise India | Streetwear</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #080808;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      padding: 22px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #292929;
+    }
+    .logo { font-size: 22px; font-weight: 900; letter-spacing: 3px; }
+    nav a { color: white; text-decoration: none; margin-left: 18px; font-size: 12px; }
+    .hero {
+      min-height: 390px;
+      padding: 90px 7%;
+      background: linear-gradient(110deg,#080808,#292929);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .hero p { color: #aaa; letter-spacing: 4px; font-size: 11px; }
+    .hero h1 { font-size: clamp(42px,9vw,76px); margin: 20px 0; }
+    .hero a, button {
+      background: white; color: black; border: none;
+      padding: 14px 22px; text-decoration: none;
+      font-weight: bold; cursor: pointer; display: inline-block;
+    }
+    .section { padding: 55px 7%; }
+    .section h2 { font-size: 28px; margin-bottom: 25px; }
+    .product {
+      max-width: 390px;
+      border: 1px solid #333;
+      padding: 15px;
+    }
+    .product-image {
+      height: 340px;
+      background: #181818;
+      display: grid;
+      place-items: center;
+      color: #aaa;
+      text-align: center;
+      padding: 20px;
+    }
+    .product h3 { margin: 20px 0 10px; }
+    .price { margin: 12px 0; font-size: 20px; }
+    select, input {
+      width: 100%; padding: 13px; margin: 12px 0;
+      background: #181818; color: white; border: 1px solid #555;
+    }
+    .product button { width: 100%; margin-top: 10px; }
+    #cart { margin-top: 25px; padding: 20px; background: #171717; }
+    footer {
+      border-top: 1px solid #333; padding: 30px 7%;
+      color: #aaa; font-size: 12px; line-height: 2;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">M E.</div>
+    <nav>
+      <a href="#home">HOME</a>
+      <a href="#shop">SHOP</a>
+      <a href="#cart">BAG (<span id="count">0</span>)</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <p>MICHAEL ENTERPRISE INDIA</p>
+      <h1>WEAR YOUR<br>IDENTITY.</h1>
+      <p>PREMIUM GRAPHIC STREETWEAR</p>
+      <div style="margin-top:30px">
+        <a href="#shop">EXPLORE COLLECTION</a>
+      </div>
+    </section>
+
+    <section class="section" id="shop">
+      <h2>FEATURED COLLECTION</h2>
+      <div class="product">
+        <div class="product-image">
+          SHIVOHAM<br>PRODUCT IMAGE WILL BE ADDED HERE
+        </div>
+        <h3>SHIVOHAM</h3>
+        <p>Premium graphic T-shirt</p>
+        <p class="price" id="price">₹568</p>
+        <label for="size">Select size</label>
+        <select id="size" onchange="updatePrice()">
+          <option value="S">S</option>
+          <option value="M">M</option>
+          <option value="L">L</option>
+          <option value="XL">XL</option>
+          <option value="XXL">XXL</option>
+          <option value="3XL">3XL</option>
+        </select>
+        <button onclick="addToCart()">ADD TO BAG</button>
+      </div>
+
+      <div id="cart">
+        <h3>YOUR BAG</h3>
+        <p id="items">Your bag is empty.</p>
+        <p id="total">Total: ₹0</p>
+        <button onclick="orderWhatsApp()">ORDER VIA WHATSAPP</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    MICHAEL ENTERPRISE INDIA<br>
+    Premium Graphic T-shirts & Streetwear<br>
+    Pan India Delivery<br>
+    © 2026 Michael Enterprise India
+  </footer>
+
+  <script>
+    let cart = [];
+    const prices = {S:568,M:568,L:568,XL:568,XXL:568,"3XL":599};
+
+    function updatePrice() {
+      const size = document.getElementById("size").value;
+      document.getElementById("price").textContent = "₹" + prices[size];
+    }
+
+    function addToCart() {
+      const size = document.getElementById("size").value;
+      cart.push({size, price: prices[size]});
+      renderCart();
+    }
+
+    function renderCart() {
+      document.getElementById("count").textContent = cart.length;
+      document.getElementById("items").textContent =
+        cart.length ? cart.map((item,i) =>
+          `SHIVOHAM - ${item.size} - ₹${item.price}`
+        ).join(" | ") : "Your bag is empty.";
+      document.getElementById("total").textContent =
+        "Total: ₹" + cart.reduce((sum,item) => sum + item.price,0);
+    }
+
+    function orderWhatsApp() {
+      if (!cart.length) {
+        alert("Please add a product first.");
+        return;
+      }
+      const total = cart.reduce((sum,item) => sum + item.price,0);
+      const message = "Hello Michael Enterprise India! I want to order:\n" +
+        cart.map(item => "SHIVOHAM - " + item.size + " - ₹" + item.price).join("\n") +
+        "\nTotal: ₹" + total;
+      window.open("https://wa.me/?text=" + encodeURIComponent(message),"_blank");
+    }
+  </script>
+</body>
+  </html>
+  
