@@ -191,8 +191,65 @@ document.getElementById("checkout").style.display="none";
 document.getElementById("confirmation").style.display="none";
 window.scrollTo(0,0);
 }
-document.getElementById("orderForm").addEventListener("submit",function(e){
-e.preventDefault();
+
+document.getElementById("orderForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  if (!cart.length) {
+    alert("Your bag is empty.");
+    return;
+  }
+
+  const form = e.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  const formData = new FormData(form);
+
+  button.disabled = true;
+  button.textContent = "PLACING ORDER...";
+
+  try {
+    const response = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: formData.get("name"),
+        phone: formData.get("phone"),
+        pincode: formData.get("pincode"),
+        address: formData.get("address"),
+        items: cart.map(item => ({ size: item.size }))
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Order could not be placed.");
+    }
+
+    cart = [];
+    saveCart();
+    form.reset();
+
+    document.getElementById("checkout").style.display = "none";
+    document.getElementById("confirmation").style.display = "block";
+
+    const paragraphs = document.querySelectorAll("#confirmation p");
+    paragraphs[0].textContent =
+      "Your COD order ID: " + data.orderId;
+    paragraphs[1].textContent =
+      "Your order has been saved. Total payable: ₹" + data.total +
+      ". Payment method: Cash on Delivery.";
+
+    window.scrollTo(0, 0);
+
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "PLACE COD ORDER";
+  }
+});
+
 if(!cart.length){alert("Your bag is empty.");return;}
 document.getElementById("checkout").style.display="none";
 document.getElementById("confirmation").style.display="block";
