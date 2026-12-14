@@ -249,12 +249,6 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
     button.textContent = "PLACE COD ORDER";
   }
 });
-
-if(!cart.length){alert("Your bag is empty.");return;}
-document.getElementById("checkout").style.display="none";
-document.getElementById("confirmation").style.display="block";
-window.scrollTo(0,0);
-});
 renderCart();
 </script>
 </body>
