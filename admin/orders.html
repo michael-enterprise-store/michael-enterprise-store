@@ -181,7 +181,15 @@
 
     document.getElementById("refresh")
       .addEventListener("click", loadOrders);
+document.getElementById("logout")
+  .addEventListener("click", async () => {
+    await fetch("/api/admin/logout", {
+      method: "POST",
+      credentials: "same-origin"
+    });
 
+    window.location.href = "/admin/";
+  });
     loadOrders();
   </script>
 </body>
