@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders Dashboard | Michael Enterprise India</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f5f5f5;
+      color: #111;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+    h1 { font-size: 23px; }
+    button {
+      padding: 11px 16px;
+      background: #111;
+      color: white;
+      border: 0;
+      cursor: pointer;
+    }
+    .summary {
+      background: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 1px solid #ddd;
+    }
+    .summary strong { font-size: 26px; }
+    .order {
+      background: white;
+      border: 1px solid #ddd;
+      padding: 20px;
+      margin-bottom: 15px;
+      overflow-wrap: anywhere;
+    }
+    .order h2 { font-size: 17px; }
+    .details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .details p { margin: 5px 0; font-size: 14px; }
+    .items {
+      background: #f5f5f5;
+      padding: 12px;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+    .total {
+      font-weight: bold;
+      margin-top: 15px;
+    }
+    #message { margin: 20px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>MICHAEL ENTERPRISE</h1>
+      <p>Private Orders Dashboard</p>
+    </div>
+    <button id="refresh">REFRESH ORDERS</button>
+  </header>
+
+  <section class="summary">
+    <p>Total orders</p>
+    <strong id="count">—</strong>
+  </section>
+
+  <p id="message">Loading orders...</p>
+  <main id="orders"></main>
+
+  <script>
+    const message = document.getElementById("message");
+    const container = document.getElementById("orders");
+    const count = document.getElementById("count");
+
+    function addText(parent, tag, value) {
+      const element = document.createElement(tag);
+      element.textContent = value;
+      parent.appendChild(element);
+      return element;
+    }
+
+    async function loadOrders() {
+      message.textContent = "Loading orders...";
+      container.replaceChildren();
+
+      try {
+        const response = await fetch("/api/admin/orders", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+
+        if (response.status === 401) {
+          window.location.href = "/admin/";
+          return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to load orders.");
+        }
+
+        const orders = data.orders || [];
+        count.textContent = orders.length;
+        message.textContent = orders.length
+          ? "Showing latest orders."
+          : "No orders found.";
+
+        for (const order of orders) {
+          const card = document.createElement("section");
+          card.className = "order";
+
+          addText(card, "h2", "Order: " + order.id);
+
+          const details = document.createElement("div");
+          details.className = "details";
+
+          addText(details, "p", "Customer: " + order.customerName);
+          addText(details, "p", "Phone: " + order.phone);
+          addText(details, "p", "Pincode: " + order.pincode);
+          addText(details, "p", "Address: " + order.address);
+          addText(details, "p", "Payment: " + order.paymentMethod);
+          addText(details, "p", "Status: " + order.status);
+          addText(details, "p", "Date: " + order.createdAt);
+
+          card.appendChild(details);
+
+          const items = document.createElement("div");
+          items.className = "items";
+          addText(items, "strong", "ORDER ITEMS");
+
+          for (const item of order.items || []) {
+            addText(
+              items,
+              "p",
+              item.product + " | Size: " + item.size +
+              " | Qty: " + item.quantity +
+              " | ₹" + item.price
+            );
+          }
+
+          card.appendChild(items);
+
+          addText(
+            card,
+            "p",
+            "Subtotal: ₹" + order.subtotal
+          );
+          addText(
+            card,
+            "p",
+            "Shipping: ₹" + order.shipping
+          );
+          addText(
+            card,
+            "p",
+            "Total payable: ₹" + order.total
+          ).className = "total";
+
+          container.appendChild(card);
+        }
+
+      } catch (error) {
+        message.textContent = error.message;
+      }
+    }
+
+    document.getElementById("refresh")
+      .addEventListener("click", loadOrders);
+
+    loadOrders();
+  </script>
+</body>
+</html>
