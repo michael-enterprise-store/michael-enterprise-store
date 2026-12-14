@@ -93,9 +93,7 @@
         }
 
         message.style.color = "green";
-        message.textContent = "Login successful. Session created.";
-      } catch (error) {
-        message.style.color = "#b00020";
+        window.location.href = "/admin/orders.html";
         message.textContent = error.message;
       } finally {
         button.disabled = false;
