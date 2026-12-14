@@ -134,7 +134,69 @@
           addText(details, "p", "Pincode: " + order.pincode);
           addText(details, "p", "Address: " + order.address);
           addText(details, "p", "Payment: " + order.paymentMethod);
-          addText(details, "p", "Status: " + order.status);
+          
+const statusLabel = document.createElement("p");
+statusLabel.textContent = "Status: ";
+
+const statusSelect = document.createElement("select");
+
+const statusOptions = [
+  "Pending",
+  "Confirmed",
+  "Dispatched",
+  "Delivered",
+  "Cancelled"
+];
+
+for (const status of statusOptions) {
+  const option = document.createElement("option");
+  option.value = status;
+  option.textContent = status;
+  statusSelect.appendChild(option);
+}
+
+statusSelect.value = order.status;
+
+const saveStatusButton = document.createElement("button");
+saveStatusButton.textContent = "SAVE STATUS";
+
+const statusMessage = document.createElement("span");
+
+statusLabel.appendChild(statusSelect);
+statusLabel.appendChild(saveStatusButton);
+statusLabel.appendChild(statusMessage);
+details.appendChild(statusLabel);
+
+saveStatusButton.addEventListener("click", async () => {
+  saveStatusButton.disabled = true;
+  statusMessage.textContent = " Saving...";
+
+  try {
+    const response = await fetch("/api/admin/update-status", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        orderId: order.id,
+        status: statusSelect.value
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Update failed.");
+    }
+
+    order.status = data.status;
+    statusMessage.textContent = " Saved!";
+  } catch (error) {
+    statusMessage.textContent = " " + error.message;
+  } finally {
+    saveStatusButton.disabled = false;
+  }
+});
+
           addText(details, "p", "Date: " + order.createdAt);
 
           card.appendChild(details);
