@@ -196,12 +196,38 @@ document.getElementById("zoom").style.display="none";
 }
 
 
+function renderBagPanel(){
+  const cart=JSON.parse(localStorage.getItem("michael-cart")||"[]");
+  const items=document.getElementById("bagItems");
+
+  let subtotal=cart.reduce((sum,item)=>sum+item.price,0);
+
+  items.innerHTML=cart.length
+    ? cart.map(item=>`<p>SHIVOHAM — Size: ${item.size} — ₹${item.price}</p>`).join("")
+    : "<p>Your bag is empty.</p>";
+
+  let shipping=subtotal>=999?0:79;
+
+  document.getElementById("bagSubtotal").textContent="Subtotal: ₹"+subtotal;
+  document.getElementById("bagShipping").textContent="Shipping: "+(shipping===0?"FREE":"₹"+shipping);
+  document.getElementById("bagTotal").textContent="Total: ₹"+(subtotal+shipping);
+      }
+
 function addItems(){
   let cart=JSON.parse(localStorage.getItem("michael-cart")||"[]");
 
   for(let i=0;i<quantity;i++){
     cart.push({size:selectedSize,price:prices[selectedSize]});
   }
+
+  localStorage.setItem("michael-cart",JSON.stringify(cart));
+
+  renderBagPanel();
+
+  let bag=document.getElementById("bagPanel");
+  bag.style.display="block";
+}
+
 
   localStorage.setItem("michael-cart",JSON.stringify(cart));
 
