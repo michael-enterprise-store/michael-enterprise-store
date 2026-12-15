@@ -195,13 +195,26 @@ function closeZoom(){
 document.getElementById("zoom").style.display="none";
 }
 
+
 function addItems(){
-let cart=JSON.parse(localStorage.getItem("michael-cart")||"[]");
-for(let i=0;i<quantity;i++){
-cart.push({size:selectedSize,price:prices[selectedSize]});
+  let cart=JSON.parse(localStorage.getItem("michael-cart")||"[]");
+
+  for(let i=0;i<quantity;i++){
+    cart.push({size:selectedSize,price:prices[selectedSize]});
+  }
+
+  localStorage.setItem("michael-cart",JSON.stringify(cart));
+
+  let bag=document.getElementById("bagPanel");
+
+  if(bag){
+    bag.style.display="block";
+    bag.scrollIntoView({behavior:"smooth",block:"center"});
+  }else{
+    alert("Added to bag. Cart panel is not available yet.");
+  }
 }
-localStorage.setItem("michael-cart",JSON.stringify(cart));
-}
+
 
 document.getElementById("add").onclick=()=>{
 addItems();
