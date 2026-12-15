@@ -57,7 +57,7 @@ export async function onRequestPost({ request, env }) {
         INSERT INTO orders
         (id, customer_name, phone, pincode, address,
          payment_method, subtotal, shipping, total, status, payment_status)
-VALUES (?, ?, ?, ?, 'COD', ?, ?, ?, 'Pending', 'Not Required')
+VALUES (?, ?, ?, ?, ?, 'COD', ?, ?, ?, 'Pending', 'Not Required')
       `).bind(
         orderId, name, phone, pincode, address,
         subtotal, shipping, total
