@@ -1,1 +1,218 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHIVOHAM | Michael Enterprise India</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;color:#111;background:#fff}
+a{color:inherit;text-decoration:none}
+header{height:70px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee}
+.logo{font-weight:800;letter-spacing:4px}
+nav{display:flex;gap:20px;font-size:11px;letter-spacing:1px}
+main{max-width:1150px;margin:auto;padding:35px 6% 70px}
+.breadcrumb{font-size:11px;color:#777;margin-bottom:25px}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:7%;align-items:start}
+.main-image{width:100%;display:block;background:#f7f7f7;cursor:zoom-in}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px}
+.thumb{border:1px solid #ddd;background:#f7f7f7;padding:0;cursor:pointer}
+.thumb img{width:100%;height:100px;object-fit:cover;display:block}
+.thumb.active{border:2px solid #111}
+.eyebrow{font-size:10px;letter-spacing:3px;color:#777}
+h1{font-size:34px;letter-spacing:2px;margin:12px 0}
+.muted{font-size:12px;color:#777;line-height:1.7}
+.price{font-size:25px;margin:20px 0 8px}
+hr{border:0;border-top:1px solid #eee;margin:23px 0}
+.label{display:block;font-size:11px;letter-spacing:1.5px;margin:18px 0 10px}
+.sizes{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.size{padding:13px 3px;background:white;border:1px solid #ddd;cursor:pointer}
+.size.selected{background:#111;color:white}
+.qty{display:flex;border:1px solid #ddd;width:130px;height:43px;align-items:center}
+.qty button{width:42px;height:100%;border:0;background:white;font-size:18px}
+.qty span{flex:1;text-align:center}
+.action{width:100%;padding:17px;background:#111;color:white;border:1px solid #111;letter-spacing:2px;font-size:11px;cursor:pointer;margin-top:13px}
+.secondary{background:white;color:#111}
+.info{border-top:1px solid #eee;margin-top:25px}
+details{border-bottom:1px solid #eee;padding:17px 0}
+summary{font-size:12px;letter-spacing:1px;cursor:pointer}
+details p{font-size:13px;color:#666;line-height:1.8;padding-top:12px}
+footer{background:#080808;color:#aaa;padding:35px 7%;font-size:11px;line-height:2}
+#zoom{display:none;position:fixed;inset:0;background:#000e;z-index:10;align-items:center;justify-content:center;padding:20px}
+#zoom img{max-width:95vw;max-height:90vh;object-fit:contain}
+#zoom button{position:absolute;right:20px;top:15px;color:white;background:none;border:0;font-size:35px}
+@media(max-width:700px){
+header{padding:0 5%;height:62px}
+nav{gap:12px;font-size:9px}
+main{padding:25px 5% 55px}
+.layout{grid-template-columns:1fr;gap:30px}
+h1{font-size:29px}
+.thumb img{height:78px}
+}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="index.html">M E.</a>
+<nav>
+<a href="index.html">HOME</a>
+<a href="index.html#shop">SHOP</a>
+<a href="index.html#bag">BAG</a>
+</nav>
+</header>
+
+<main>
+<p class="breadcrumb"><a href="index.html">HOME</a> / COLLECTION / SHIVOHAM</p>
+
+<div class="layout">
+<section>
+<img id="mainImage" class="main-image"
+src="images/shivoham-product.jpg"
+alt="SHIVOHAM actual black T-shirt"
+onclick="openZoom()">
+
+<div class="thumbs">
+<button class="thumb active" onclick="changeImage(this,'images/shivoham-product.jpg')">
+<img src="images/shivoham-product.jpg" alt="Actual product">
+</button>
+<button class="thumb" onclick="changeImage(this,'images/together.png')">
+<img src="images/together.png" alt="Male and female models">
+</button>
+<button class="thumb" onclick="changeImage(this,'images/male.png')">
+<img src="images/male.png" alt="Male model">
+</button>
+<button class="thumb" onclick="changeImage(this,'images/female.png')">
+<img src="images/female.png" alt="Female model">
+</button>
+</div>
+<p class="muted" style="margin-top:12px">Tap the main image to zoom.</p>
+</section>
+
+<section>
+<p class="eyebrow">MICHAEL ENTERPRISE INDIA</p>
+<h1>SHIVOHAM</h1>
+<p class="muted">Graphic T-shirt</p>
+<p class="price" id="price">₹568</p>
+<p class="muted">Product price. Shipping calculated below.</p>
+
+<hr>
+
+<span class="label">SELECT SIZE</span>
+<div class="sizes">
+<button class="size selected" data-size="S">S</button>
+<button class="size" data-size="M">M</button>
+<button class="size" data-size="L">L</button>
+<button class="size" data-size="XL">XL</button>
+<button class="size" data-size="XXL">XXL</button>
+<button class="size" data-size="3XL">3XL</button>
+</div>
+
+<span class="label">QUANTITY</span>
+<div class="qty">
+<button id="minus">−</button>
+<span id="quantity">1</span>
+<button id="plus">+</button>
+</div>
+
+<button class="action" id="add">ADD TO BAG</button>
+<button class="action secondary" id="buy">BUY NOW</button>
+
+<p class="muted" style="margin-top:14px">
+Shipping ₹79 below ₹999. Free shipping on orders of ₹999 or more.
+</p>
+
+<div class="info">
+<details open>
+<summary>PRODUCT</summary>
+<p>SHIVOHAM graphic T-shirt in black. The actual garment is shown in the first gallery image.</p>
+</details>
+<details>
+<summary>AVAILABLE SIZES</summary>
+<p>S, M, L, XL, XXL and 3XL. Contact the store if you need help choosing a size.</p>
+</details>
+<details>
+<summary>DELIVERY & PAYMENT</summary>
+<p>Pan-India delivery. Cash on Delivery available. Shipping ₹79 below ₹999 and free at ₹999 or more.</p>
+</details>
+</div>
+</section>
+</div>
+</main>
+
+<footer>
+MICHAEL ENTERPRISE INDIA<br>
+Premium Graphic T-shirts & Streetwear<br>
+Pan India Delivery<br>
+© 2026 Michael Enterprise India
+</footer>
+
+<div id="zoom" onclick="closeZoom()">
+<button onclick="closeZoom()">×</button>
+<img id="zoomImage" alt="Zoomed product">
+</div>
+
+<script>
+const prices={S:568,M:568,L:568,XL:568,XXL:568,"3XL":599};
+let selectedSize="S";
+let quantity=1;
+
+function updatePrice(){
+document.getElementById("price").textContent="₹"+prices[selectedSize];
+}
+
+document.querySelectorAll(".size").forEach(button=>{
+button.addEventListener("click",()=>{
+document.querySelectorAll(".size").forEach(b=>b.classList.remove("selected"));
+button.classList.add("selected");
+selectedSize=button.dataset.size;
+updatePrice();
+});
+});
+
+document.getElementById("minus").onclick=()=>{
+quantity=Math.max(1,quantity-1);
+document.getElementById("quantity").textContent=quantity;
+};
+
+document.getElementById("plus").onclick=()=>{
+quantity=Math.min(10,quantity+1);
+document.getElementById("quantity").textContent=quantity;
+};
+
+function changeImage(button,src){
+document.getElementById("mainImage").src=src;
+document.querySelectorAll(".thumb").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+}
+
+function openZoom(){
+document.getElementById("zoomImage").src=document.getElementById("mainImage").src;
+document.getElementById("zoom").style.display="flex";
+}
+
+function closeZoom(){
+document.getElementById("zoom").style.display="none";
+}
+
+function addItems(){
+let cart=JSON.parse(localStorage.getItem("michael-cart")||"[]");
+for(let i=0;i<quantity;i++){
+cart.push({size:selectedSize,price:prices[selectedSize]});
+}
+localStorage.setItem("michael-cart",JSON.stringify(cart));
+}
+
+document.getElementById("add").onclick=()=>{
+addItems();
+alert("Added to bag.");
+};
+
+document.getElementById("buy").onclick=()=>{
+addItems();
+window.location.href="index.html#bag";
+};
+</script>
+</body>
+</html>
+
