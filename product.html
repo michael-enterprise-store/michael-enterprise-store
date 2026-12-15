@@ -261,47 +261,49 @@ if(event.target.id==="zoom") closeZoom();
 function renderBagPanel(){
 const cart=getCart();
 const items=document.getElementById("bagItems");
+const grouped={};
 
-let subtotal=cart.reduce((sum,item)=>sum+prices[item.size],0);
+cart.forEach(item=>{
+if(!grouped[item.size]) grouped[item.size]=0;
+grouped[item.size]++;
+});
 
-items.innerHTML=cart.length
-?cart.map((item,index)=>`
+const sizes=Object.keys(grouped);
+const subtotal=cart.reduce((sum,item)=>sum+prices[item.size],0);
+const shipping=subtotal>=999?0:79;
+
+items.innerHTML=sizes.length
+?sizes.map(size=>`
 <div class="bag-item">
 <div class="bag-item-info">
 <strong>SHIVOHAM</strong><br>
-Size: ${item.size}
+Size: ${size}
 <div class="bag-controls">
-<button onclick="changeBagQty(${index},-1)">−</button>
-<span>1</span>
-<button onclick="changeBagQty(${index},1)">+</button>
-<button class="remove" onclick="removeBagItem(${index})">REMOVE</button>
+<button onclick="changeBagQty('${size}',-1)">−</button>
+<span>${grouped[size]}</span>
+<button onclick="changeBagQty('${size}',1)">+</button>
+<button class="remove" onclick="removeBagItem('${size}')">REMOVE</button>
 </div>
 </div>
-<strong class="bag-item-price">₹${prices[item.size]}</strong>
+<strong class="bag-item-price">₹${prices[size]*grouped[size]}</strong>
 </div>
 `).join("")
 :"<p>Your bag is empty.</p>";
 
-let shipping=subtotal>=999?0:79;
-
 document.getElementById("bagSubtotal").textContent="Subtotal: ₹"+subtotal;
-document.getElementById("bagShipping").textContent=
-"Shipping: "+(shipping===0?"FREE":"₹"+shipping);
-document.getElementById("bagTotal").textContent=
-"Total: ₹"+(subtotal+shipping);
-
-document.querySelector(".bag-checkout").style.display=
-cart.length?"block":"none";
+document.getElementById("bagShipping").textContent="Shipping: "+(shipping===0?"FREE":"₹"+shipping);
+document.getElementById("bagTotal").textContent="Total: ₹"+(subtotal+shipping);
+document.querySelector(".bag-checkout").style.display=sizes.length?"block":"none";
 }
 
-function changeBagQty(index,change){
+function changeBagQty(size,change){
 let cart=getCart();
+const count=cart.filter(item=>item.size===size).length;
 
-if(!cart[index])return;
-
-if(change>0){
-cart.push({size:cart[index].size,price:prices[cart[index].size]});
-}else{
+if(change>0 && count<10){
+cart.push({size:size,price:prices[size]});
+}else if(change<0 && count>1){
+const index=cart.findIndex(item=>item.size===size);
 cart.splice(index,1);
 }
 
@@ -309,9 +311,9 @@ localStorage.setItem("michael-cart",JSON.stringify(cart));
 renderBagPanel();
 }
 
-function removeBagItem(index){
+function removeBagItem(size){
 let cart=getCart();
-cart.splice(index,1);
+cart=cart.filter(item=>item.size!==size);
 localStorage.setItem("michael-cart",JSON.stringify(cart));
 renderBagPanel();
 }
