@@ -226,6 +226,19 @@ addItems();
 window.location.href="index.html#bag";
 };
 </script>
+  
+<div id="bagPanel" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;padding:20px;overflow-y:auto;">
+  <div style="background:white;color:black;max-width:420px;margin:40px auto;padding:22px;border-radius:8px;">
+    <button onclick="document.getElementById('bagPanel').style.display='none'" style="float:right;">CLOSE ✕</button>
+    <h2>Your Bag</h2>
+    <div id="bagItems"></div>
+    <hr>
+    <p id="bagSubtotal"></p>
+    <p id="bagShipping"></p>
+    <h3 id="bagTotal"></h3>
+    <a href="index.html#bag" style="display:block;background:black;color:white;text-align:center;padding:14px;text-decoration:none;margin-top:20px;">PROCEED TO CHECKOUT</a>
+  </div>
+</div>
 </body>
 </html>
 
