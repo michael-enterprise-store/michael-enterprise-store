@@ -258,29 +258,26 @@ if(event.target.id==="zoom") closeZoom();
 });
 
 // Read existing cart
-function getCart(){
-try{
-const cart=JSON.parse(localStorage.getItem("michael-cart")||"[]");
-return Array.isArray(cart)?cart:[];
-}catch(error){
-return [];
-}
-}
-
-// Display cart contents
 function renderBagPanel(){
 const cart=getCart();
 const items=document.getElementById("bagItems");
 
-let subtotal=cart.reduce((sum,item)=>{
-return sum+(Number(item.price)||0);
-},0);
+let subtotal=cart.reduce((sum,item)=>sum+prices[item.size],0);
 
 items.innerHTML=cart.length
-?cart.map(item=>`
+?cart.map((item,index)=>`
 <div class="bag-item">
-<span>SHIVOHAM<br>Size: ${item.size}</span>
-<strong>₹${item.price}</strong>
+<div class="bag-item-info">
+<strong>SHIVOHAM</strong><br>
+Size: ${item.size}
+<div class="bag-controls">
+<button onclick="changeBagQty(${index},-1)">−</button>
+<span>1</span>
+<button onclick="changeBagQty(${index},1)">+</button>
+<button class="remove" onclick="removeBagItem(${index})">REMOVE</button>
+</div>
+</div>
+<strong class="bag-item-price">₹${prices[item.size]}</strong>
 </div>
 `).join("")
 :"<p>Your bag is empty.</p>";
@@ -292,6 +289,31 @@ document.getElementById("bagShipping").textContent=
 "Shipping: "+(shipping===0?"FREE":"₹"+shipping);
 document.getElementById("bagTotal").textContent=
 "Total: ₹"+(subtotal+shipping);
+
+document.querySelector(".bag-checkout").style.display=
+cart.length?"block":"none";
+}
+
+function changeBagQty(index,change){
+let cart=getCart();
+
+if(!cart[index])return;
+
+if(change>0){
+cart.push({size:cart[index].size,price:prices[cart[index].size]});
+}else{
+cart.splice(index,1);
+}
+
+localStorage.setItem("michael-cart",JSON.stringify(cart));
+renderBagPanel();
+}
+
+function removeBagItem(index){
+let cart=getCart();
+cart.splice(index,1);
+localStorage.setItem("michael-cart",JSON.stringify(cart));
+renderBagPanel();
 }
 
 // Open shopping bag
