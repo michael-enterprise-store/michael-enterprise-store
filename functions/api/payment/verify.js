@@ -1,6 +1,6 @@
 export async function onRequestPost({ request, env }) {
   try {
-    if (!env.RAZORPAY_KEY_SECRET || !env.DB) {
+    if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET || !env.DB) {
       return Response.json(
         { error: "Payment verification is not configured." },
         { status: 503 }
@@ -27,7 +27,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     const order = await env.DB.prepare(`
-      SELECT id, razorpay_order_id, payment_status
+      SELECT id, total, razorpay_order_id, payment_status
       FROM orders
       WHERE id = ?
     `).bind(storeOrderId).first();
@@ -80,11 +80,11 @@ export async function onRequestPost({ request, env }) {
       byte => parseInt(byte, 16)
     );
 
-    if (
-      actualBytes.length !== expectedBytes.length ||
-      !crypto.subtle.timingSafeEqual
-    ) {
-      // Signature comparison is performed below.
+    if (actualBytes.length !== expectedBytes.length) {
+      return Response.json(
+        { error: "Payment signature verification failed." },
+        { status: 400 }
+      );
     }
 
     let difference = 0;
@@ -117,15 +117,17 @@ export async function onRequestPost({ request, env }) {
     if (
       !paymentResponse.ok ||
       payment.order_id !== razorpayOrderId ||
-      payment.status !== "captured"
+      payment.status !== "captured" ||
+      payment.amount !== order.total * 100 ||
+      payment.currency !== "INR"
     ) {
       return Response.json(
-        { error: "Payment is not confirmed as captured yet." },
+        { error: "Payment amount or status could not be verified." },
         { status: 409 }
       );
     }
 
-    const result = await env.DB.prepare(`
+    await env.DB.prepare(`
       UPDATE orders
       SET payment_status = 'Paid',
           razorpay_payment_id = ?,
