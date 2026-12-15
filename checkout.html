@@ -1,1 +1,240 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout | Michael Enterprise India</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#111}
+header{padding:22px 6%;border-bottom:1px solid #eee;font-weight:bold;letter-spacing:3px}
+main{max-width:950px;margin:35px auto;padding:0 18px 60px}
+h1{font-size:27px;letter-spacing:2px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:35px}
+h2{font-size:16px;letter-spacing:1px;margin:25px 0 15px}
+input,textarea{width:100%;padding:14px;margin:7px 0;border:1px solid #ccc;font:14px Arial}
+textarea{min-height:90px;resize:vertical}
+.summary{background:#f7f7f7;padding:20px}
+.item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #ddd;font-size:14px}
+.total{font-size:19px;font-weight:bold;margin-top:18px}
+.method{border:1px solid #ddd;padding:15px;margin:10px 0;display:block;font-size:14px}
+.method input{width:auto;margin-right:9px}
+button{width:100%;padding:17px;background:#111;color:white;border:0;letter-spacing:2px;font-weight:bold;margin-top:18px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+#message{margin-top:18px;font-size:14px;line-height:1.6}
+.muted{font-size:12px;color:#777;line-height:1.6}
+@media(max-width:700px){.layout{grid-template-columns:1fr}main{margin-top:20px}}
+</style>
+</head>
+<body>
+<header><a href="index.html" style="color:inherit;text-decoration:none">M E.</a></header>
+
+<main>
+<h1>CHECKOUT</h1>
+<div class="layout">
+<section>
+<h2>DELIVERY DETAILS</h2>
+<form id="checkoutForm">
+<input id="name" placeholder="Full name" maxlength="100" required>
+<input id="phone" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" required>
+<input id="pincode" placeholder="6-digit PIN code" inputmode="numeric" maxlength="6" required>
+<textarea id="address" placeholder="Full delivery address" maxlength="500" required></textarea>
+
+<h2>PAYMENT METHOD</h2>
+<label class="method">
+<input type="radio" name="payment" value="COD" checked>
+Cash on Delivery
+</label>
+<label class="method">
+<input type="radio" name="payment" value="ONLINE">
+Pay Online (UPI, cards, net banking and available options)
+</label>
+<p class="muted">Online payment options are displayed by Razorpay at checkout.</p>
+<button id="payButton" type="submit">PLACE ORDER</button>
+</form>
+<div id="message" role="status"></div>
+</section>
+
+<section>
+<h2>ORDER SUMMARY</h2>
+<div class="summary">
+<div id="items"></div>
+<div class="item"><span>Subtotal</span><strong id="subtotal"></strong></div>
+<div class="item"><span>Shipping</span><strong id="shipping"></strong></div>
+<div class="total" id="total"></div>
+<p class="muted">Shipping ₹79 below ₹999. Free shipping on orders of ₹999 or more.</p>
+</div>
+</section>
+</div>
+</main>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const cartKey="michael-cart";
+const prices={S:568,M:568,L:568,XL:568,XXL:568,"3XL":599};
+
+function getCart(){
+try{
+const cart=JSON.parse(localStorage.getItem(cartKey)||"[]");
+return Array.isArray(cart)?cart:[];
+}catch(e){return [];}
+}
+
+function calculate(){
+const cart=getCart();
+let subtotal=0;
+const clean=[];
+
+for(const item of cart){
+if(!Object.prototype.hasOwnProperty.call(prices,item.size)){
+throw new Error("Your bag contains an invalid size.");
+}
+subtotal+=prices[item.size];
+clean.push({size:item.size});
+}
+return {cart:clean,subtotal,shipping:subtotal>=999?0:79,total:subtotal+(subtotal>=999?0:79)};
+}
+
+let order;
+try{
+order=calculate();
+}catch(e){
+document.getElementById("message").textContent=e.message;
+}
+
+function render(){
+const box=document.getElementById("items");
+if(!order||!order.cart.length){
+box.innerHTML="<p>Your bag is empty. <a href='index.html'>Continue shopping</a></p>";
+document.getElementById("payButton").disabled=true;
+return;
+}
+box.innerHTML=order.cart.map(item=>
+`<div class="item"><span>SHIVOHAM · Size ${item.size}</span><strong>₹${prices[item.size]}</strong></div>`
+).join("");
+document.getElementById("subtotal").textContent="₹"+order.subtotal;
+document.getElementById("shipping").textContent=order.shipping===0?"FREE":"₹"+order.shipping;
+document.getElementById("total").textContent="Total: ₹"+order.total;
+}
+render();
+
+const form=document.getElementById("checkoutForm");
+const button=document.getElementById("payButton");
+const message=document.getElementById("message");
+
+function customerDetails(){
+return {
+name:document.getElementById("name").value.trim(),
+phone:document.getElementById("phone").value.trim(),
+pincode:document.getElementById("pincode").value.trim(),
+address:document.getElementById("address").value.trim(),
+items:order.cart
+};
+}
+
+function showMessage(text,isError){
+message.textContent=text;
+message.style.color=isError?"#b00020":"#146c2e";
+}
+
+form.addEventListener("submit",async function(event){
+event.preventDefault();
+if(!order||!order.cart.length)return;
+if(!form.reportValidity())return;
+
+const details=customerDetails();
+if(!/^[0-9]{10}$/.test(details.phone)){
+showMessage("Enter a valid 10-digit mobile number.",true);return;
+}
+if(!/^[0-9]{6}$/.test(details.pincode)){
+showMessage("Enter a valid 6-digit PIN code.",true);return;
+}
+
+button.disabled=true;
+showMessage("Processing your order. Please wait.",false);
+
+const method=document.querySelector('input[name="payment"]:checked').value;
+
+try{
+if(method==="COD"){
+const response=await fetch("/api/orders",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(details)
+});
+const data=await response.json();
+if(!response.ok||!data.success)throw new Error(data.error||"Order could not be placed.");
+
+localStorage.removeItem(cartKey);
+form.style.display="none";
+showMessage("Your COD order has been placed. Order ID: "+data.orderId,false);
+return;
+}
+
+const response=await fetch("/api/payment/create-order",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(details)
+});
+const data=await response.json();
+if(!response.ok||!data.success)throw new Error(data.error||"Unable to start online payment.");
+
+const options={
+key:data.keyId,
+amount:data.amount,
+currency:data.currency,
+name:"Michael Enterprise India",
+description:"SHIVOHAM T-shirt order",
+order_id:data.razorpayOrderId,
+prefill:{name:details.name,contact:details.phone},
+theme:{color:"#111111"},
+handler:async function(payment){
+try{
+showMessage("Verifying payment. Please wait.",false);
+const verifyResponse=await fetch("/api/payment/verify",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+storeOrderId:data.storeOrderId,
+razorpay_order_id:payment.razorpay_order_id,
+razorpay_payment_id:payment.razorpay_payment_id,
+razorpay_signature:payment.razorpay_signature
+})
+});
+const verified=await verifyResponse.json();
+if(!verifyResponse.ok||!verified.success){
+throw new Error(verified.error||"Payment verification failed.");
+}
+localStorage.removeItem(cartKey);
+form.style.display="none";
+showMessage("Payment successful and verified. Order ID: "+data.storeOrderId,false);
+}catch(error){
+showMessage(error.message+" Do not retry payment until you check the order status.",true);
+button.disabled=false;
+}
+},
+modal:{
+ondismiss:function(){
+showMessage("Payment window closed. Your bag is still saved. You can try again.",true);
+button.disabled=false;
+}
+}
+};
+
+const razorpay=new Razorpay(options);
+razorpay.on("payment.failed",function(){
+showMessage("Payment failed or was not completed. Your bag is still saved. You can try again.",true);
+button.disabled=false;
+});
+razorpay.open();
+
+}catch(error){
+showMessage(error.message||"Something went wrong. Please try again.",true);
+button.disabled=false;
+}
+});
+</script>
+</body>
+</html>
+
