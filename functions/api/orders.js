@@ -56,8 +56,8 @@ export async function onRequestPost({ request, env }) {
       env.DB.prepare(`
         INSERT INTO orders
         (id, customer_name, phone, pincode, address,
-         payment_method, subtotal, shipping, total, status)
-        VALUES (?, ?, ?, ?, ?, 'COD', ?, ?, ?, 'Pending')
+         payment_method, subtotal, shipping, total, status, payment_status)
+VALUES (?, ?, ?, ?, 'COD', ?, ?, ?, 'Pending', 'Not Required')
       `).bind(
         orderId, name, phone, pincode, address,
         subtotal, shipping, total
@@ -67,10 +67,10 @@ export async function onRequestPost({ request, env }) {
     for (const item of cleanItems) {
       statements.push(
         env.DB.prepare(`
-          INSERT INTO order_items
-          (order_id, product_name, size, quantity, unit_price)
-          VALUES (?, 'SHIVOHAM', ?, 1, ?)
-        `).bind(orderId, item.size, item.price)
+          INSERT INTO orders
+(id, customer_name, phone, pincode, address,
+ payment_method, subtotal, shipping, total, status, payment_status)
+VALUES (?, ?, ?, ?, ?, 'COD', ?, ?, ?, 'Pending', 'Not Required')
       );
     }
 
