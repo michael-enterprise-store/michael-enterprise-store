@@ -45,8 +45,21 @@ footer{background:#080808;color:#aaa;padding:35px 7%;font-size:11px;line-height:
 #zoom img{max-width:95vw;max-height:90vh;object-fit:contain}
 #zoom button{position:absolute;right:20px;top:15px;color:white;background:none;border:0;font-size:35px;cursor:pointer}
 
-#bagPanel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;padding:20px;overflow-y:auto}
-.bag-content{background:white;color:black;max-width:430px;width:100%;margin:35px auto;padding:22px;border-radius:5px}
+#bagPanel{
+position:fixed;inset:0;background:rgba(0,0,0,.45);
+z-index:9999;visibility:hidden;opacity:0;pointer-events:none;
+transition:opacity .3s ease,visibility .3s ease;
+}
+#bagPanel.open{
+visibility:visible;opacity:1;pointer-events:auto;
+}
+.bag-content{
+position:absolute;top:0;right:0;width:min(420px,90vw);height:100vh;
+overflow-y:auto;background:white;color:black;
+margin:0;padding:28px;border-radius:0;
+transform:translateX(110%);transition:transform .3s ease;
+}
+#bagPanel.open .bag-content{transform:translateX(0)}
 .bag-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 .bag-header button{background:none;border:0;font-size:13px;cursor:pointer}
 .bag-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #eee;font-size:13px}
@@ -77,7 +90,7 @@ h1{font-size:29px}
 <nav>
 <a href="index.html">HOME</a>
 <a href="index.html#shop">SHOP</a>
-<a href="index.html#bag">BAG</a>
+<a href="index.html#bag">CART</a>
 </nav>
 </header>
 
