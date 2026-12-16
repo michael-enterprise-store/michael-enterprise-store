@@ -106,7 +106,7 @@ document.getElementById("message").textContent=e.message;
 function render(){
 const box=document.getElementById("items");
 if(!order||!order.cart.length){
-box.innerHTML="<p>Your bag is empty. <a href='index.html'>Continue shopping</a></p>";
+box.innerHTML="<p>Your cart is empty. <a href='index.html'>Continue shopping</a></p>";
 document.getElementById("payButton").disabled=true;
 return;
 }
