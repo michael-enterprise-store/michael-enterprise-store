@@ -303,6 +303,7 @@ document.getElementById("confirmation").style.display="none";
 window.scrollTo(0,0);
 }
 
+
 document.getElementById("orderForm").addEventListener("submit", async function(e) {
   e.preventDefault();
 
@@ -314,29 +315,22 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
   const form = e.currentTarget;
   const button = form.querySelector('button[type="submit"]');
   const formData = new FormData(form);
+  const paymentMethod = formData.get("paymentMethod");
 
-  button.disabled = true;
-  button.textContent = "PLACING ORDER...";
+  const customer = {
+    name: formData.get("name"),
+    phone: formData.get("phone"),
+    pincode: formData.get("pincode"),
+    address: formData.get("address"),
+    items: cart.map(item => ({ size: item.size }))
+  };
 
-  try {
-    const response = await fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: formData.get("name"),
-        phone: formData.get("phone"),
-        pincode: formData.get("pincode"),
-        address: formData.get("address"),
-        items: cart.map(item => ({ size: item.size }))
-      })
-    });
+  const resetButton = () => {
+    button.disabled = false;
+    button.textContent = "CONTINUE TO PAYMENT";
+  };
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Order could not be placed.");
-    }
-
+  const showConfirmation = (orderId, total, online) => {
     cart = [];
     saveCart();
     form.reset();
@@ -345,19 +339,129 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
     document.getElementById("confirmation").style.display = "block";
 
     const paragraphs = document.querySelectorAll("#confirmation p");
-    paragraphs[0].textContent =
-      "Your COD order ID: " + data.orderId;
-    paragraphs[1].textContent =
-      "Your order has been saved. Total payable: ₹" + data.total +
-      ". Payment method: Cash on Delivery.";
+
+    paragraphs[0].textContent = "Your order ID: " + orderId;
+
+    paragraphs[1].textContent = online
+      ? "Your payment has been verified successfully. Order total: ₹" + total + ". Payment method: Razorpay."
+      : "Your order has been saved. Total payable: ₹" + total + ". Payment method: Cash on Delivery.";
 
     window.scrollTo(0, 0);
+  };
+
+  button.disabled = true;
+  button.textContent = "PROCESSING...";
+
+  let paymentStarted = false;
+
+  try {
+    if (paymentMethod === "COD") {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(customer)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Order could not be placed.");
+      }
+
+      showConfirmation(data.orderId, data.total, false);
+      return;
+    }
+
+    if (paymentMethod === "Razorpay") {
+      const response = await fetch("/api/payment/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(customer)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to start payment.");
+      }
+
+      if (!window.Razorpay) {
+        throw new Error("Payment window could not be loaded. Please refresh and try again.");
+      }
+
+      const options = {
+        key: data.keyId,
+        amount: data.amount,
+        currency: data.currency,
+        name: "Michael Enterprise India",
+        description: "SHIVOHAM T-shirt",
+        order_id: data.razorpayOrderId,
+        prefill: {
+          name: customer.name,
+          contact: customer.phone
+        },
+        notes: {
+          store_order_id: data.storeOrderId
+        },
+        theme: {
+          color: "#111111"
+        },
+        handler: async function(paymentResponse) {
+          button.textContent = "VERIFYING PAYMENT...";
+
+          try {
+            const verifyResponse = await fetch("/api/payment/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                storeOrderId: data.storeOrderId,
+                razorpay_order_id: paymentResponse.razorpay_order_id,
+                razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                razorpay_signature: paymentResponse.razorpay_signature
+              })
+            });
+
+            const verifyData = await verifyResponse.json();
+
+            if (!verifyResponse.ok || !verifyData.success) {
+              throw new Error(verifyData.error || "Payment verification failed.");
+            }
+
+            showConfirmation(data.storeOrderId, data.total, true);
+
+          } catch (error) {
+            alert("Payment verification needs attention. Your cart has been retained. Do not pay again yet. Please contact the store with order ID: " + data.storeOrderId);
+            resetButton();
+          }
+        },
+        modal: {
+          ondismiss: function() {
+            resetButton();
+          }
+        }
+      };
+
+      const razorpay = new Razorpay(options);
+
+      razorpay.on("payment.failed", function() {
+        alert("Payment failed or was cancelled. Your cart is still saved. You can try again.");
+        resetButton();
+      });
+
+      paymentStarted = true;
+      button.textContent = "PAYMENT WINDOW OPENING...";
+      razorpay.open();
+      return;
+    }
+
+    throw new Error("Please select a valid payment method.");
 
   } catch (error) {
     alert(error.message);
   } finally {
-    button.disabled = false;
-    button.textContent = "PLACE COD ORDER";
+    if (!paymentStarted) {
+      resetButton();
+    }
   }
 });
 renderCart();
