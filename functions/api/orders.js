@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
     if (!Array.isArray(items) ||
         items.length === 0 || items.length > 20) {
       return Response.json(
-        { error: "Your bag is empty or invalid." },
+        { error: "Your cart is empty or invalid." },
         { status: 400 }
       );
     }
@@ -36,18 +36,24 @@ export async function onRequestPost({ request, env }) {
 
     for (const item of items) {
       const size = String(item.size || "");
+
       if (!Object.hasOwn(prices, size)) {
         return Response.json(
           { error: "Invalid product size." },
           { status: 400 }
         );
       }
-      cleanItems.push({ size, price: prices[size] });
+
+      cleanItems.push({
+        size,
+        price: prices[size]
+      });
     }
 
     const subtotal = cleanItems.reduce(
       (sum, item) => sum + item.price, 0
     );
+
     const shipping = subtotal >= 999 ? 0 : 79;
     const total = subtotal + shipping;
     const orderId = crypto.randomUUID();
@@ -56,8 +62,9 @@ export async function onRequestPost({ request, env }) {
       env.DB.prepare(`
         INSERT INTO orders
         (id, customer_name, phone, pincode, address,
-         payment_method, subtotal, shipping, total, status, payment_status)
-VALUES (?, ?, ?, ?, ?, 'COD', ?, ?, ?, 'Pending', 'Not Required')
+         payment_method, subtotal, shipping, total,
+         status, payment_status)
+        VALUES (?, ?, ?, ?, ?, 'COD', ?, ?, ?, 'Pending', 'Not Required')
       `).bind(
         orderId, name, phone, pincode, address,
         subtotal, shipping, total
@@ -67,10 +74,12 @@ VALUES (?, ?, ?, ?, ?, 'COD', ?, ?, ?, 'Pending', 'Not Required')
     for (const item of cleanItems) {
       statements.push(
         env.DB.prepare(`
-          INSERT INTO orders
-(id, customer_name, phone, pincode, address,
- payment_method, subtotal, shipping, total, status, payment_status)
-VALUES (?, ?, ?, ?, ?, 'COD', ?, ?, ?, 'Pending', 'Not Required')
+          INSERT INTO order_items
+          (order_id, product_name, size, quantity, unit_price)
+          VALUES (?, 'SHIVOHAM', ?, 1, ?)
+        `).bind(
+          orderId, item.size, item.price
+        )
       );
     }
 
@@ -92,4 +101,3 @@ VALUES (?, ?, ?, ?, ?, 'COD', ?, ?, ?, 'Pending', 'Not Required')
     );
   }
 }
-
