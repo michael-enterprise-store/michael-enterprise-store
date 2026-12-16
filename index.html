@@ -206,7 +206,7 @@ return {subtotal,shipping,total:subtotal+shipping};
 function renderCart(){
 document.getElementById("count").textContent=cart.length;
 document.getElementById("items").innerHTML=cart.length?
-cart.map((item,i)=>`<div class="cart-line">SHIVOHAM — ${item.size} — ₹${item.price} <button onclick="removeItem(${i})">Remove</button></div>`).join(""):"Your bag is empty.";
+cart.map((item,i)=>`<div class="cart-line">SHIVOHAM — ${item.size} — ₹${item.price} <button onclick="removeItem(${i})">Remove</button></div>`).join(""):"Your cart is empty.";
 let t=totals();
 document.getElementById("subtotal").textContent="₹"+t.subtotal;
 document.getElementById("shipping").textContent="₹"+t.shipping;
@@ -214,7 +214,7 @@ document.getElementById("total").textContent="₹"+t.total;
 }
 function removeItem(i){cart.splice(i,1);saveCart();}
 function goCheckout(){
-if(!cart.length){alert("Your bag is empty.");return;}
+if(!cart.length){alert("Your cart is empty.");return;}
 document.getElementById("store").style.display="none";
 document.getElementById("checkout").style.display="block";
 document.getElementById("confirmation").style.display="none";
@@ -234,7 +234,7 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
   e.preventDefault();
 
   if (!cart.length) {
-    alert("Your bag is empty.");
+    alert("Your cart is empty.");
     return;
   }
 
