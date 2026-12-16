@@ -231,14 +231,57 @@ return {subtotal,shipping,total:subtotal+shipping};
 }
 function renderCart(){
 document.getElementById("count").textContent=cart.length;
-document.getElementById("items").innerHTML=cart.length?
-cart.map((item,i)=>`<div class="cart-line">SHIVOHAM — ${item.size} — ₹${item.price} <button onclick="removeItem(${i})">Remove</button></div>`).join(""):"Your cart is empty.";
+
+const grouped={};
+cart.forEach(item=>{
+if(!grouped[item.size]) grouped[item.size]=0;
+grouped[item.size]++;
+});
+
+const sizes=Object.keys(grouped);
+
+document.getElementById("items").innerHTML=sizes.length
+?sizes.map(size=>`
+<div class="bag-item">
+<div class="bag-item-info">
+<strong>SHIVOHAM</strong><br>
+Size: ${size}
+<div class="bag-controls">
+<button onclick="changeBagQty('${size}',-1)">−</button>
+<span>${grouped[size]}</span>
+<button onclick="changeBagQty('${size}',1)">+</button>
+<button class="remove" onclick="removeBagItem('${size}')">REMOVE</button>
+</div>
+</div>
+<strong class="bag-item-price">₹${prices[size]*grouped[size]}</strong>
+</div>
+`).join("")
+:"<p>Your cart is empty.</p>";
+
 let t=totals();
-document.getElementById("subtotal").textContent="₹"+t.subtotal;
-document.getElementById("shipping").textContent="₹"+t.shipping;
-document.getElementById("total").textContent="₹"+t.total;
+document.getElementById("subtotal").textContent="Subtotal: ₹"+t.subtotal;
+document.getElementById("shipping").textContent="Shipping: "+(t.shipping===0?"FREE":"₹"+t.shipping);
+document.getElementById("total").textContent="Total: ₹"+t.total;
+
+document.querySelector(".bag-checkout").style.display=cart.length?"block":"none";
 }
-function removeItem(i){cart.splice(i,1);saveCart();}
+function changeBagQty(size,change){
+const count=cart.filter(item=>item.size===size).length;
+
+if(change>0 && count<10){
+cart.push({size:size,price:prices[size]});
+}else if(change<0 && count>1){
+const index=cart.findIndex(item=>item.size===size);
+cart.splice(index,1);
+}
+
+saveCart();
+}
+
+function removeBagItem(size){
+cart=cart.filter(item=>item.size!==size);
+saveCart();
+}
 function goCheckout(){
 if(!cart.length){alert("Your cart is empty.");return;}
 document.getElementById("store").style.display="none";
