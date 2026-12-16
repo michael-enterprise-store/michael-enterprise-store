@@ -297,7 +297,7 @@ Size: ${size}
 <strong class="bag-item-price">₹${prices[size]*grouped[size]}</strong>
 </div>
 `).join("")
-:"<p>Your bag is empty.</p>";
+:"<p>Your cart is empty.</p>";
 
 document.getElementById("bagSubtotal").textContent="Subtotal: ₹"+subtotal;
 document.getElementById("bagShipping").textContent="Shipping: "+(shipping===0?"FREE":"₹"+shipping);
