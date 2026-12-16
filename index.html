@@ -82,6 +82,7 @@ nav a{margin-left:10px;font-size:10px}
 .panel{padding:20px}
 }
 </style>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 <body>
 <header>
@@ -171,7 +172,10 @@ nav a{margin-left:10px;font-size:10px}
 <label>FULL DELIVERY ADDRESS</label>
 <textarea name="address" rows="4" required placeholder="House number, street, area, city, state"></textarea>
 <label>PAYMENT METHOD</label>
-<input value="Cash on Delivery (COD)" readonly>
+<select name="paymentMethod" id="paymentMethod" required>
+  <option value="COD">Cash on Delivery (COD)</option>
+  <option value="Razorpay">Pay Online (UPI, Cards, Net Banking)</option>
+</select>
 <div class="panel">
 <h2>ORDER SUMMARY</h2>
 <div id="checkoutSummary"></div>
@@ -179,7 +183,7 @@ nav a{margin-left:10px;font-size:10px}
 <p class="muted">Please check your details before continuing.</p>
 <div class="actions">
 <button type="button" class="btn secondary" onclick="backToStore()">BACK TO SHOP</button>
-<button type="submit" class="btn">PLACE COD ORDER</button>
+<button type="submit" class="btn">CONTINUE TO PAYMENT</button>
 </div>
 </form>
 </section>
