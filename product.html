@@ -194,7 +194,7 @@ Pan India Delivery<br>
 <div class="bag-content">
 
 <div class="bag-header">
-<h2>Your Bag</h2>
+<h2>Your Cart</h2>
 <button id="closeBag" type="button">CLOSE ✕</button>
 </div>
 
@@ -342,9 +342,13 @@ renderBagPanel();
 
 // Open shopping bag
 function openBag(){
-renderBagPanel();
-document.getElementById("bagPanel").style.display="block";
+  renderBagPanel();
+  document.getElementById("bagPanel").classList.add("open");
 }
+
+function closeBag(){
+  document.getElementById("bagPanel").classList.remove("open");
+  }
 
 // Add selected product to cart
 function addItems(){
