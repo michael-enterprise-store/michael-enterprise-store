@@ -258,6 +258,15 @@ if(event.target.id==="zoom") closeZoom();
 });
 
 // Read existing cart
+function getCart(){
+try{
+const cart=JSON.parse(localStorage.getItem("michael-cart")||"[]");
+return Array.isArray(cart)?cart:[];
+}catch(error){
+return [];
+}
+}
+
 function renderBagPanel(){
 const cart=getCart();
 const items=document.getElementById("bagItems");
