@@ -73,7 +73,7 @@ nav a{margin-left:10px;font-size:10px}
 <nav>
 <a href="#home">HOME</a>
 <a href="#shop">SHOP</a>
-<a href="#bag">BAG (<span id="count">0</span>)</a>
+<a href="#" onclick="toggleCart();return false;">CART (<span id="count">0</span>)</a>
 </nav>
 </header>
 
@@ -114,13 +114,14 @@ nav a{margin-left:10px;font-size:10px}
 <option>S</option><option>M</option><option>L</option>
 <option>XL</option><option>XXL</option><option>3XL</option>
 </select>
-<button class="btn" onclick="addToCart()">ADD TO BAG</button>
+<button class="btn" onclick="addToCart()">ADD TO CART</button>
 </div>
 </div>
 
-<div class="panel" id="bag">
-<h2>YOUR BAG</h2>
-<div id="items">Your bag is empty.</div>
+<div id="cartOverlay" onclick="toggleCart(false)"></div>
+<button class="cart-close" onclick="toggleCart(false)">×</button>
+<h2>YOUR CART</h2>
+<div id="items">Your cart is empty.</div>
 <div class="total"><span>Subtotal</span><span id="subtotal">₹0</span></div>
 <div class="total"><span>Shipping</span><span id="shipping">₹0</span></div>
 <div class="total"><strong>Total</strong><strong id="total">₹0</strong></div>
@@ -186,7 +187,16 @@ function addToCart(){
 let size=document.getElementById("size").value;
 cart.push({size,price:prices[size]});
 saveCart();
-alert("Added to bag.");
+toggleCart(true);
+}
+
+function toggleCart(force){
+const panel=document.getElementById("bag");
+const overlay=document.getElementById("cartOverlay");
+const shouldOpen=typeof force==="boolean"?force:!panel.classList.contains("open");
+
+panel.classList.toggle("open",shouldOpen);
+overlay.style.display=shouldOpen?"block":"none";
 }
 function totals(){
 let subtotal=cart.reduce((s,i)=>s+i.price,0);
