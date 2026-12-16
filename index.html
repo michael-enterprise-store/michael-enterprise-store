@@ -30,6 +30,18 @@ select,input,textarea{width:100%;padding:15px;margin:8px 0 16px;border:1px solid
 label{font-size:12px;letter-spacing:1px}
 .product .btn{width:100%}
 .panel{border:1px solid #e5e5e5;padding:28px;margin-top:40px}
+#bag{
+position:fixed;top:0;right:0;width:min(420px,90vw);height:100vh;
+background:#fff;z-index:9999;margin:0;padding:28px;
+overflow-y:auto;box-shadow:-8px 0 30px rgba(0,0,0,.15);
+transform:translateX(110%);transition:transform .3s ease;
+}
+#bag.open{transform:translateX(0)}
+#cartOverlay{
+display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+z-index:9998;
+}
+#bag .cart-close{float:right;background:none;border:0;font-size:25px;cursor:pointer}
 .panel h2{font-size:20px;letter-spacing:2px;margin-bottom:20px}
 .cart-line{padding:12px 0;border-bottom:1px solid #eee;font-size:14px}
 .cart-line button{float:right;border:0;background:none;text-decoration:underline;cursor:pointer}
