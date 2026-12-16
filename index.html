@@ -119,17 +119,26 @@ nav a{margin-left:10px;font-size:10px}
 </div>
 
 <div id="cartOverlay" onclick="toggleCart(false)"></div>
-<div class="panel" id="bag">
-<button class="cart-close" onclick="toggleCart(false)">×</button>
-<h2>YOUR CART</h2>
-<div id="items">Your cart is empty.</div>
-<div class="total"><span>Subtotal</span><span id="subtotal">₹0</span></div>
-<div class="total"><span>Shipping</span><span id="shipping">₹0</span></div>
-<div class="total"><strong>Total</strong><strong id="total">₹0</strong></div>
-<p class="muted">Free shipping on orders of ₹999 or more.</p>
-<div class="actions">
-<button class="btn" onclick="goCheckout()">PROCEED TO CHECKOUT</button>
-</div>
+<div id="bag">
+  <div class="bag-content">
+
+    <div class="bag-header">
+      <h2>Your Cart</h2>
+      <button type="button" onclick="toggleCart(false)">CLOSE ✕</button>
+    </div>
+
+    <div id="items" class="bag-items">Your cart is empty.</div>
+
+    <div class="bag-totals">
+      <p id="subtotal"></p>
+      <p id="shipping"></p>
+      <h3 id="total"></h3>
+    </div>
+
+    <button class="bag-checkout" type="button" onclick="goCheckout()">PROCEED TO CHECKOUT</button>
+    <button class="bag-continue" type="button" onclick="toggleCart(false)">CONTINUE SHOPPING</button>
+
+  </div>
 </div>
 </section>
 </main>
