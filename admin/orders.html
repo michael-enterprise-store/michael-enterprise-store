@@ -134,7 +134,7 @@
           addText(details, "p", "Pincode: " + order.pincode);
           addText(details, "p", "Address: " + order.address);
           addText(details, "p", "Payment: " + order.paymentMethod);
-          
+          addText(details, "p", "Payment Status: " + (order.paymentStatus || "Unknown"));
 const statusLabel = document.createElement("p");
 statusLabel.textContent = "Status: ";
 
