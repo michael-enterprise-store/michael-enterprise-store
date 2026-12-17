@@ -8,7 +8,8 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    const signature = request.headers.get("x-razorpay-signature") || "";
+    const signature =
+      request.headers.get("x-razorpay-signature") || "";
 
     if (!/^[a-f0-9]{64}$/i.test(signature)) {
       return Response.json(
@@ -64,7 +65,10 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (event.event !== "payment.captured") {
-      return Response.json({ received: true, ignored: true });
+      return Response.json({
+        received: true,
+        ignored: true
+      });
     }
 
     const payment = event.payload?.payment?.entity;
@@ -73,6 +77,7 @@ export async function onRequestPost({ request, env }) {
       !payment ||
       typeof payment.id !== "string" ||
       typeof payment.order_id !== "string" ||
+      payment.status !== "captured" ||
       !Number.isSafeInteger(payment.amount) ||
       payment.amount <= 0 ||
       payment.currency !== "INR"
@@ -104,7 +109,10 @@ export async function onRequestPost({ request, env }) {
     const changes = Number(result?.meta?.changes ?? 0);
 
     if (changes > 0) {
-      return Response.json({ received: true, updated: true });
+      return Response.json({
+        received: true,
+        updated: true
+      });
     }
 
     const order = await env.DB.prepare(`
@@ -122,7 +130,9 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    if (Number(order.total) * 100 !== payment.amount) {
+    if (
+      Math.round(Number(order.total) * 100) !== payment.amount
+    ) {
       return Response.json(
         { error: "Payment amount does not match the store order." },
         { status: 400 }
@@ -130,13 +140,16 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (
-      order.payment_status === "Paid" &&
+      order.payment_status === 'Paid' &&
       order.razorpay_payment_id === payment.id
     ) {
-      return Response.json({ received: true, duplicate: true });
+      return Response.json({
+        received: true,
+        duplicate: true
+      });
     }
 
-    if (order.payment_status === "Paid") {
+    if (order.payment_status === 'Paid') {
       return Response.json(
         { error: "Order is already paid with a different payment ID." },
         { status: 409 }
