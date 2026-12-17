@@ -53,7 +53,7 @@ Pay Online (UPI, cards, net banking and available options)
 <p class="muted">Online payment options are displayed by Razorpay at checkout.</p>
 <button id="payButton" type="submit">PLACE ORDER</button>
 </form>
-<div id="message" role="status"></div>
+<div id="message" role="status" aria-live="polite"></div>
 </section>
 
 <section>
@@ -78,7 +78,9 @@ function getCart(){
 try{
 const cart=JSON.parse(localStorage.getItem(cartKey)||"[]");
 return Array.isArray(cart)?cart:[];
-}catch(e){return [];}
+}catch(e){
+return [];
+}
 }
 
 function calculate(){
@@ -87,41 +89,55 @@ let subtotal=0;
 const clean=[];
 
 for(const item of cart){
-if(!Object.prototype.hasOwnProperty.call(prices,item.size)){
+if(!item||!Object.prototype.hasOwnProperty.call(prices,item.size)){
 throw new Error("Your bag contains an invalid size.");
 }
 subtotal+=prices[item.size];
 clean.push({size:item.size});
 }
-return {cart:clean,subtotal,shipping:subtotal>=999?0:79,total:subtotal+(subtotal>=999?0:79)};
+
+return {
+cart:clean,
+subtotal,
+shipping:subtotal>=999?0:79,
+total:subtotal+(subtotal>=999?0:79)
+};
 }
 
 let order;
+
 try{
 order=calculate();
 }catch(e){
 document.getElementById("message").textContent=e.message;
 }
 
+const form=document.getElementById("checkoutForm");
+const button=document.getElementById("payButton");
+const message=document.getElementById("message");
+
+let checkoutLocked=false;
+let verificationStarted=false;
+
 function render(){
 const box=document.getElementById("items");
+
 if(!order||!order.cart.length){
 box.innerHTML="<p>Your cart is empty. <a href='index.html'>Continue shopping</a></p>";
-document.getElementById("payButton").disabled=true;
+button.disabled=true;
 return;
 }
+
 box.innerHTML=order.cart.map(item=>
 `<div class="item"><span>SHIVOHAM · Size ${item.size}</span><strong>₹${prices[item.size]}</strong></div>`
 ).join("");
+
 document.getElementById("subtotal").textContent="₹"+order.subtotal;
 document.getElementById("shipping").textContent=order.shipping===0?"FREE":"₹"+order.shipping;
 document.getElementById("total").textContent="Total: ₹"+order.total;
 }
-render();
 
-const form=document.getElementById("checkoutForm");
-const button=document.getElementById("payButton");
-const message=document.getElementById("message");
+render();
 
 function customerDetails(){
 return {
@@ -138,33 +154,60 @@ message.textContent=text;
 message.style.color=isError?"#b00020":"#146c2e";
 }
 
+function unlockCheckout(){
+checkoutLocked=false;
+button.disabled=false;
+}
+
+async function readResponse(response){
+let data;
+try{
+data=await response.json();
+}catch(e){
+throw new Error("The server returned an invalid response. Please check your order status.");
+}
+return data;
+}
+
 form.addEventListener("submit",async function(event){
 event.preventDefault();
+
+if(checkoutLocked)return;
 if(!order||!order.cart.length)return;
 if(!form.reportValidity())return;
 
 const details=customerDetails();
+
 if(!/^[0-9]{10}$/.test(details.phone)){
-showMessage("Enter a valid 10-digit mobile number.",true);return;
-}
-if(!/^[0-9]{6}$/.test(details.pincode)){
-showMessage("Enter a valid 6-digit PIN code.",true);return;
+showMessage("Enter a valid 10-digit mobile number.",true);
+return;
 }
 
+if(!/^[0-9]{6}$/.test(details.pincode)){
+showMessage("Enter a valid 6-digit PIN code.",true);
+return;
+}
+
+checkoutLocked=true;
 button.disabled=true;
 showMessage("Processing your order. Please wait.",false);
 
 const method=document.querySelector('input[name="payment"]:checked').value;
 
 try{
+
 if(method==="COD"){
 const response=await fetch("/api/orders",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify(details)
 });
-const data=await response.json();
-if(!response.ok||!data.success)throw new Error(data.error||"Order could not be placed.");
+
+const data=await readResponse(response);
+
+if(!response.ok||!data.success){
+throw new Error(data.error||"Order could not be placed.");
+}
 
 localStorage.removeItem(cartKey);
 form.style.display="none";
@@ -177,8 +220,20 @@ method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify(details)
 });
-const data=await response.json();
-if(!response.ok||!data.success)throw new Error(data.error||"Unable to start online payment.");
+
+const data=await readResponse(response);
+
+if(!response.ok||!data.success){
+throw new Error(data.error||"Unable to start online payment.");
+}
+
+if(!window.Razorpay){
+throw new Error("Razorpay checkout could not load. Please try again.");
+}
+
+if(!data.keyId||!data.razorpayOrderId||!data.storeOrderId||!data.amount){
+throw new Error("Payment setup is incomplete. Please contact support before retrying.");
+}
 
 const options={
 key:data.keyId,
@@ -187,11 +242,20 @@ currency:data.currency,
 name:"Michael Enterprise India",
 description:"SHIVOHAM T-shirt order",
 order_id:data.razorpayOrderId,
-prefill:{name:details.name,contact:details.phone},
+prefill:{
+name:details.name,
+contact:details.phone
+},
 theme:{color:"#111111"},
+
 handler:async function(payment){
+
+if(verificationStarted)return;
+verificationStarted=true;
+
+showMessage("Verifying payment. Please wait. Do not close this page.",false);
+
 try{
-showMessage("Verifying payment. Please wait.",false);
 const verifyResponse=await fetch("/api/payment/verify",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
@@ -202,39 +266,72 @@ razorpay_payment_id:payment.razorpay_payment_id,
 razorpay_signature:payment.razorpay_signature
 })
 });
-const verified=await verifyResponse.json();
+
+const verified=await readResponse(verifyResponse);
+
 if(!verifyResponse.ok||!verified.success){
 throw new Error(verified.error||"Payment verification failed.");
 }
+
 localStorage.removeItem(cartKey);
 form.style.display="none";
-showMessage("Payment successful and verified. Order ID: "+data.storeOrderId,false);
+
+showMessage(
+"Payment successful and verified. Order ID: "+data.storeOrderId,
+false
+);
+
 }catch(error){
-showMessage(error.message+" Do not retry payment until you check the order status.",true);
-button.disabled=false;
+showMessage(
+"Payment may have been completed, but verification is not confirmed. Do not pay again. Your bag is saved. Please check your order status with support.",
+true
+);
+
+// Keep checkout locked to prevent another payment attempt.
 }
 },
+
 modal:{
 ondismiss:function(){
-showMessage("Payment window closed. Your bag is still saved. You can try again.",true);
-button.disabled=false;
+
+if(verificationStarted)return;
+
+showMessage(
+"Payment window closed. Your bag is still saved. You can try again.",
+true
+);
+
+unlockCheckout();
 }
 }
 };
 
 const razorpay=new Razorpay(options);
+
 razorpay.on("payment.failed",function(){
-showMessage("Payment failed or was not completed. Your bag is still saved. You can try again.",true);
-button.disabled=false;
+
+if(verificationStarted)return;
+
+showMessage(
+"Payment failed or was not completed. Your bag is still saved. You can try again.",
+true
+);
+
+unlockCheckout();
 });
+
 razorpay.open();
 
 }catch(error){
-showMessage(error.message||"Something went wrong. Please try again.",true);
-button.disabled=false;
+
+showMessage(
+error.message||"Something went wrong. Please try again.",
+true
+);
+
+unlockCheckout();
 }
 });
 </script>
 </body>
 </html>
-
