@@ -1,13 +1,27 @@
+
 export async function onRequestPost({ request, env }) {
   try {
-    if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET || !env.DB) {
+    if (
+      !env.RAZORPAY_KEY_ID ||
+      !env.RAZORPAY_KEY_SECRET ||
+      !env.DB
+    ) {
       return Response.json(
         { error: "Payment verification is not configured." },
         { status: 503 }
       );
     }
 
-    const body = await request.json();
+    let body;
+
+    try {
+      body = await request.json();
+    } catch {
+      return Response.json(
+        { error: "Invalid request body." },
+        { status: 400 }
+      );
+    }
 
     const storeOrderId = String(body.storeOrderId || "");
     const razorpayOrderId = String(body.razorpay_order_id || "");
@@ -18,6 +32,9 @@ export async function onRequestPost({ request, env }) {
       !storeOrderId ||
       !razorpayOrderId ||
       !razorpayPaymentId ||
+      storeOrderId.length > 100 ||
+      razorpayOrderId.length > 100 ||
+      razorpayPaymentId.length > 100 ||
       !/^[a-f0-9]{64}$/i.test(signature)
     ) {
       return Response.json(
@@ -27,27 +44,31 @@ export async function onRequestPost({ request, env }) {
     }
 
     const order = await env.DB.prepare(`
-      SELECT id, total, razorpay_order_id, payment_status
+      SELECT
+        id,
+        total,
+        razorpay_order_id,
+        payment_status,
+        razorpay_payment_id
       FROM orders
       WHERE id = ?
+        AND payment_method = 'Razorpay'
+      LIMIT 1
     `).bind(storeOrderId).first();
 
-    if (!order || order.razorpay_order_id !== razorpayOrderId) {
+    if (
+      !order ||
+      order.razorpay_order_id !== razorpayOrderId
+    ) {
       return Response.json(
         { error: "Order not found or payment mismatch." },
         { status: 400 }
       );
     }
 
-    if (order.payment_status === "Paid") {
-      return Response.json({
-        success: true,
-        message: "Payment already verified."
-      });
-    }
-
     const encoder = new TextEncoder();
 
+    // Verify Razorpay checkout signature.
     const key = await crypto.subtle.importKey(
       "raw",
       encoder.encode(env.RAZORPAY_KEY_SECRET),
@@ -68,29 +89,16 @@ export async function onRequestPost({ request, env }) {
 
     const expectedSignature = Array.from(
       new Uint8Array(signatureBuffer)
-    ).map(byte => byte.toString(16).padStart(2, "0")).join("");
-
-    const actualBytes = Uint8Array.from(
-      signature.match(/.{2}/g),
-      byte => parseInt(byte, 16)
-    );
-
-    const expectedBytes = Uint8Array.from(
-      expectedSignature.match(/.{2}/g),
-      byte => parseInt(byte, 16)
-    );
-
-    if (actualBytes.length !== expectedBytes.length) {
-      return Response.json(
-        { error: "Payment signature verification failed." },
-        { status: 400 }
-      );
-    }
+    )
+      .map(byte => byte.toString(16).padStart(2, "0"))
+      .join("");
 
     let difference = 0;
 
-    for (let i = 0; i < expectedBytes.length; i++) {
-      difference |= expectedBytes[i] ^ actualBytes[i];
+    for (let i = 0; i < expectedSignature.length; i++) {
+      difference |=
+        expectedSignature.charCodeAt(i) ^
+        signature.toLowerCase().charCodeAt(i);
     }
 
     if (difference !== 0) {
@@ -100,25 +108,43 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    // Verify the payment directly with Razorpay.
     const paymentResponse = await fetch(
       "https://api.razorpay.com/v1/payments/" +
       encodeURIComponent(razorpayPaymentId),
       {
         headers: {
           "Authorization": "Basic " + btoa(
-            env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET
+            env.RAZORPAY_KEY_ID + ":" +
+            env.RAZORPAY_KEY_SECRET
           )
         }
       }
     );
 
-    const payment = await paymentResponse.json();
+    let payment;
+
+    try {
+      payment = await paymentResponse.json();
+    } catch {
+      return Response.json(
+        { error: "Unable to verify payment with Razorpay." },
+        { status: 502 }
+      );
+    }
+
+    const expectedAmount = Math.round(
+      Number(order.total) * 100
+    );
 
     if (
       !paymentResponse.ok ||
+      payment.id !== razorpayPaymentId ||
       payment.order_id !== razorpayOrderId ||
       payment.status !== "captured" ||
-      payment.amount !== order.total * 100 ||
+      !Number.isSafeInteger(expectedAmount) ||
+      expectedAmount <= 0 ||
+      payment.amount !== expectedAmount ||
       payment.currency !== "INR"
     ) {
       return Response.json(
@@ -127,13 +153,40 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    await env.DB.prepare(`
+    // Handle an already-paid order only after full verification.
+    if (order.payment_status === "Paid") {
+      if (order.razorpay_payment_id === razorpayPaymentId) {
+        return Response.json({
+          success: true,
+          message: "Payment already verified."
+        });
+      }
+
+      return Response.json(
+        { error: "Order is already paid with a different payment ID." },
+        { status: 409 }
+      );
+    }
+
+    if (order.payment_status !== "Pending") {
+      return Response.json(
+        { error: "Order is not awaiting payment." },
+        { status: 409 }
+      );
+    }
+
+    // Conditional update protects against duplicate and concurrent requests.
+    const result = await env.DB.prepare(`
       UPDATE orders
       SET payment_status = 'Paid',
           razorpay_payment_id = ?,
-          payment_verified_at = CURRENT_TIMESTAMP
+          payment_verified_at = COALESCE(
+            payment_verified_at,
+            CURRENT_TIMESTAMP
+          )
       WHERE id = ?
         AND razorpay_order_id = ?
+        AND payment_method = 'Razorpay'
         AND payment_status = 'Pending'
     `).bind(
       razorpayPaymentId,
@@ -141,11 +194,38 @@ export async function onRequestPost({ request, env }) {
       razorpayOrderId
     ).run();
 
-    return Response.json({
-      success: true,
-      message: "Payment verified.",
-      storeOrderId
-    });
+    const changes = Number(result?.meta?.changes ?? 0);
+
+    if (changes > 0) {
+      return Response.json({
+        success: true,
+        message: "Payment verified.",
+        storeOrderId
+      });
+    }
+
+    // Check whether a concurrent webhook or verification updated the order.
+    const updatedOrder = await env.DB.prepare(`
+      SELECT payment_status, razorpay_payment_id
+      FROM orders
+      WHERE id = ?
+      LIMIT 1
+    `).bind(storeOrderId).first();
+
+    if (
+      updatedOrder?.payment_status === "Paid" &&
+      updatedOrder?.razorpay_payment_id === razorpayPaymentId
+    ) {
+      return Response.json({
+        success: true,
+        message: "Payment already verified."
+      });
+    }
+
+    return Response.json(
+      { error: "Payment could not be recorded. Please contact support." },
+      { status: 409 }
+    );
 
   } catch (error) {
     return Response.json(
