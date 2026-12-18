@@ -1,22 +1,34 @@
+
 export async function onRequestPost({ request, env }) {
   try {
-const missingConfig = [];
+    // Check required configuration
+    const missingConfig = [];
 
-if (!env.RAZORPAY_KEY_ID) missingConfig.push("RAZORPAY_KEY_ID");
-if (!env.RAZORPAY_KEY_SECRET) missingConfig.push("RAZORPAY_KEY_SECRET");
-if (!env.DB) missingConfig.push("DB");
+    if (!env.RAZORPAY_KEY_ID) missingConfig.push("RAZORPAY_KEY_ID");
+    if (!env.RAZORPAY_KEY_SECRET) missingConfig.push("RAZORPAY_KEY_SECRET");
+    if (!env.DB) missingConfig.push("DB");
 
-if (missingConfig.length) {
-  return Response.json(
-    {
-      error: "Payment service is not configured.",
-      missing: missingConfig
-    },
-    { status: 503 }
-  );
-}
+    if (missingConfig.length) {
+      return Response.json(
+        {
+          error: "Payment service is not configured.",
+          missing: missingConfig
+        },
+        { status: 503 }
+      );
+    }
 
-    const body = await request.json();
+    // Read checkout details
+    let body;
+
+    try {
+      body = await request.json();
+    } catch {
+      return Response.json(
+        { error: "Invalid checkout request." },
+        { status: 400 }
+      );
+    }
 
     const name = String(body.name || "").trim();
     const phone = String(body.phone || "").trim();
@@ -36,13 +48,18 @@ if (missingConfig.length) {
       );
     }
 
-    if (!Array.isArray(items) || items.length === 0 || items.length > 20) {
+    if (
+      !Array.isArray(items) ||
+      items.length === 0 ||
+      items.length > 20
+    ) {
       return Response.json(
         { error: "Your bag is empty or invalid." },
         { status: 400 }
       );
     }
 
+    // Product pricing
     const prices = {
       S: 568,
       M: 568,
@@ -70,6 +87,7 @@ if (missingConfig.length) {
       });
     }
 
+    // Calculate order total
     const subtotal = cleanItems.reduce(
       (sum, item) => sum + item.price,
       0
@@ -77,8 +95,10 @@ if (missingConfig.length) {
 
     const shipping = subtotal >= 999 ? 0 : 79;
     const total = subtotal + shipping;
+
     const storeOrderId = crypto.randomUUID();
 
+    // Create Razorpay order
     const auth = btoa(
       env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET
     );
@@ -88,7 +108,7 @@ if (missingConfig.length) {
       {
         method: "POST",
         headers: {
-          "Authorization": "Basic " + auth,
+          Authorization: "Basic " + auth,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
@@ -111,6 +131,7 @@ if (missingConfig.length) {
       );
     }
 
+    // Save order and items in D1
     const statements = [
       env.DB.prepare(`
         INSERT INTO orders
@@ -160,6 +181,7 @@ if (missingConfig.length) {
       shipping,
       total
     }, { status: 201 });
+
   } catch (error) {
     return Response.json(
       { error: "Unable to start online payment. Please try again." },
@@ -168,6 +190,7 @@ if (missingConfig.length) {
   }
 }
 
+// Temporary configuration diagnostic
 export async function onRequestGet({ env }) {
   const missing = [];
 
