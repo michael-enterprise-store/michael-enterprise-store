@@ -1,11 +1,19 @@
-export async function onRequestPost({ request, env }) {
-  try {
-    if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET || !env.DB) {
-      return Response.json(
-        { error: "Payment service is not configured." },
-        { status: 503 }
-      );
-    }
+
+const missingConfig = [];
+
+if (!env.RAZORPAY_KEY_ID) missingConfig.push("RAZORPAY_KEY_ID");
+if (!env.RAZORPAY_KEY_SECRET) missingConfig.push("RAZORPAY_KEY_SECRET");
+if (!env.DB) missingConfig.push("DB");
+
+if (missingConfig.length) {
+  return Response.json(
+    {
+      error: "Payment service is not configured.",
+      missing: missingConfig
+    },
+    { status: 503 }
+  );
+}
 
     const body = await request.json();
 
