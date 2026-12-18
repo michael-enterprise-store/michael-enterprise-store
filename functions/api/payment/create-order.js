@@ -1,4 +1,5 @@
-
+export async function onRequestPost({ request, env }) {
+  try {
 const missingConfig = [];
 
 if (!env.RAZORPAY_KEY_ID) missingConfig.push("RAZORPAY_KEY_ID");
@@ -159,11 +160,11 @@ if (missingConfig.length) {
       shipping,
       total
     }, { status: 201 });
-
-} catch (error) {
+  } catch (error) {
     return Response.json(
       { error: "Unable to start online payment. Please try again." },
       { status: 500 }
     );
   }
- }
+}
+
