@@ -168,3 +168,16 @@ if (missingConfig.length) {
   }
 }
 
+export async function onRequestGet({ env }) {
+  const missing = [];
+
+  if (!env.RAZORPAY_KEY_ID) missing.push("RAZORPAY_KEY_ID");
+  if (!env.RAZORPAY_KEY_SECRET) missing.push("RAZORPAY_KEY_SECRET");
+  if (!env.RAZORPAY_WEBHOOK_SECRET) missing.push("RAZORPAY_WEBHOOK_SECRET");
+  if (!env.DB) missing.push("DB");
+
+  return Response.json({
+    configured: missing.length === 0,
+    missing
+  });
+}
