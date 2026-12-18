@@ -166,4 +166,3 @@ if (missingConfig.length) {
       { status: 500 }
     );
   }
-      }
