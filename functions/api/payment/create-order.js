@@ -160,9 +160,10 @@ if (missingConfig.length) {
       total
     }, { status: 201 });
 
-catch (error) {
+} catch (error) {
     return Response.json(
       { error: "Unable to start online payment. Please try again." },
       { status: 500 }
     );
   }
+ }
